@@ -1,0 +1,66 @@
+# Government Proposal Template
+
+## Proposal Title
+{{title}}
+
+## Executive Summary
+{{overview}}
+
+## Client Information
+**Client Name:** {{client.name}}
+**Client Email:** {{client.email}}
+**Client Phone:** {{client.phone}}
+**Client Address:** {{client.address}}
+**Client Organization:** {{client.organization}}
+
+## Company Information
+**DUNS Number:** {{companyIds.duns}}
+**CAGE Code:** {{companyIds.cage}}
+**NAICS Code:** {{companyIds.naics}}
+**SAM Registration:** {{companyIds.sam}}
+
+## Submission Details
+**Deadline:** {{submission.deadline}}
+**Method:** {{submission.method}}
+**Requirements:** {{submission.requirements}}
+
+## Project Scope
+{{scope}}
+
+## Technical Approach
+{{technicalApproach}}
+
+## Timeline
+{{timeline}}
+
+## Cost Proposal
+{{pricing}}
+
+## Compliance Requirements
+{{compliance}}
+
+## Past Performance
+{{pastPerformance}}
+
+## Team Qualifications
+{{teamQualifications}}
+
+## Risk Management
+{{riskManagement}}
+
+## Quality Assurance
+{{qualityAssurance}}
+
+## Support and Maintenance
+{{support}}
+
+## Signer Information
+**Name:** {{signer.name}}
+**Title:** {{signer.title}}
+**Signature:** {{signer.signature}}
+
+## Additional Information
+{{additionalInfo}}
+
+---
+*This proposal was generated using the AI Business Proposal tool.*

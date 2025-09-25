@@ -1,0 +1,197 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  role         UserRole @default(USER)
+  organization String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  createdTemplates     Template[]
+  createdInstructionSets InstructionSet[]
+  createdProposals     Proposal[]
+  createdDocuments     Document[]
+  auditLogs           AuditLog[]
+
+  @@map("users")
+}
+
+model Template {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  filePath       String?
+  placeholderKeys Json    // Store PlaceholderKey[] as JSON
+  createdBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  creator User      @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  proposals Proposal[]
+
+  @@map("templates")
+}
+
+model Document {
+  id         String       @id @default(cuid())
+  ownerId    String
+  sourceType DocumentSourceType
+  filename   String?      // Original filename
+  filePath   String?
+  mime       String?
+  checksum   String?      // File checksum for deduplication
+  text       String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  // Relations
+  owner  User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  chunks Chunk[]
+  pastPerformance PastPerformance[]
+
+  @@map("documents")
+}
+
+model Chunk {
+  id         String @id @default(cuid())
+  documentId String
+  ord        Int
+  text       String
+  createdAt  DateTime @default(now())
+
+  // Relations
+  document  Document   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  embedding Embedding?
+
+  @@map("chunks")
+}
+
+model Embedding {
+  id      String @id @default(cuid())
+  chunkId String @unique
+  vector  Unsupported("vector(1536)") // pgvector type
+  createdAt DateTime @default(now())
+
+  // Relations
+  chunk Chunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+
+  @@map("embeddings")
+}
+
+model InstructionSet {
+  id           String   @id @default(cuid())
+  name         String
+  systemPrompt String
+  guardrails   Json
+  createdBy    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  creator User @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@map("instruction_sets")
+}
+
+model Proposal {
+  id             String        @id @default(cuid())
+  title          String
+  client         Json
+  companyIds     Json
+  submission     Json
+  customFields   Json?
+  draft          String?
+  pastPerformance Json?       // Past performance data extracted from similar agencies
+  status         ProposalStatus @default(DRAFT)
+  templateId     String?
+  createdBy      String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Relations
+  creator  User           @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  template Template?      @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  generationRuns GenerationRun[]
+
+  @@map("proposals")
+}
+
+model PastPerformance {
+  id        String   @id @default(cuid())
+  agency    String   // Government agency name
+  contractNo String? // Contract number
+  period    String?  // Contract period (e.g., "2020-2023")
+  value     String?  // Contract value (e.g., "$2.5M")
+  contact   String?  // Contact person/info
+  summary   String?  // Project summary
+  documentId String? // Reference to source document
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@map("past_performance")
+}
+
+model GenerationRun {
+  id          String   @id @default(cuid())
+  proposalId  String
+  model       String
+  inputTokens Int
+  outputTokens Int
+  costCents   Int
+  prompt      Json
+  createdAt   DateTime @default(now())
+
+  // Relations
+  proposal Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@map("generation_runs")
+}
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  actorId  String
+  action   String
+  entity   String
+  entityId String
+  meta     Json?
+  createdAt DateTime @default(now())
+
+  // Relations
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@map("audit_logs")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  USER
+  REVIEWER
+}
+
+enum DocumentSourceType {
+  UPLOAD
+  GENERATED
+}
+
+enum ProposalStatus {
+  DRAFT
+  FINAL
+}
