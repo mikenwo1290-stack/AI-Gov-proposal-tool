@@ -1,7 +1,11 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { PageHeader } from '@/components/ui/page-header'
+import { SectionCard } from '@/components/ui/section-card'
+import { Stepper } from '@/components/ui/stepper'
+import { FormRow } from '@/components/ui/form-row'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -90,12 +94,12 @@ interface Template {
 }
 
 const STEPS = [
-  { id: 'basics', title: 'Basics', icon: FileText },
-  { id: 'brief', title: 'Brief & Attachments', icon: Upload },
-  { id: 'instructions', title: 'Instructions', icon: Settings },
-  { id: 'draft', title: 'AI Draft', icon: Brain },
-  { id: 'template', title: 'Template', icon: FileDown },
-  { id: 'generate', title: 'Generate', icon: Download }
+  { id: 'basics', title: 'Basics', description: 'Basic proposal information' },
+  { id: 'brief', title: 'Brief', description: 'Project brief and attachments' },
+  { id: 'instructions', title: 'Instruction Set', description: 'AI generation instructions' },
+  { id: 'draft', title: 'AI Draft', description: 'AI-generated content' },
+  { id: 'template', title: 'Template', description: 'Document template' },
+  { id: 'generate', title: 'Generate', description: 'Final documents' }
 ]
 
 export default function NewProposalPage() {
@@ -266,64 +270,54 @@ export default function NewProposalPage() {
       case 0: // Basics
         return (
           <div className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="title">Proposal Title</Label>
+            <FormRow label="Proposal Title" required>
               <Input
-                id="title"
                 value={proposalData.title}
                 onChange={(e) => updateProposalData({ title: e.target.value })}
                 placeholder="Enter proposal title"
               />
-            </div>
+            </FormRow>
             
-            <div className="space-y-2">
-              <Label htmlFor="client">Client/Agency</Label>
+            <FormRow label="Client/Agency" required>
               <Input
-                id="client"
                 value={proposalData.client}
                 onChange={(e) => updateProposalData({ client: e.target.value })}
                 placeholder="Enter client or agency name"
               />
-            </div>
+            </FormRow>
             
-            <div className="space-y-2">
-              <Label htmlFor="submissionDate">Submission Date</Label>
+            <FormRow label="Submission Date" required>
               <Input
-                id="submissionDate"
                 type="date"
                 value={proposalData.submissionDate}
                 onChange={(e) => updateProposalData({ submissionDate: e.target.value })}
               />
-            </div>
+            </FormRow>
             
-            <div className="space-y-2">
-              <Label htmlFor="companyIds">Company IDs (comma-separated)</Label>
+            <FormRow label="Company IDs" description="Comma-separated list of company identifiers">
               <Input
-                id="companyIds"
                 value={proposalData.companyIds.join(', ')}
                 onChange={(e) => updateProposalData({ companyIds: e.target.value.split(',').map(id => id.trim()) })}
                 placeholder="Enter company IDs"
               />
-            </div>
+            </FormRow>
           </div>
         )
 
       case 1: // Brief and attachments
         return (
           <div className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="brief">Project Brief</Label>
+            <FormRow label="Project Brief" required description="Detailed description of the project requirements and scope">
               <Textarea
-                id="brief"
                 rows={8}
                 value={proposalData.brief}
                 onChange={(e) => updateProposalData({ brief: e.target.value })}
                 placeholder="Enter project brief and requirements..."
               />
-            </div>
+            </FormRow>
             
+            <FormRow label="Additional Attachments" description="Upload supporting documents">
             <div className="space-y-4">
-              <Label>Additional Attachments</Label>
               <FileDropzone 
                 onFilesAccepted={(files) => updateProposalData({ attachments: [...proposalData.attachments, ...files] })}
                 accept={{
@@ -338,7 +332,7 @@ export default function NewProposalPage() {
                 <div className="space-y-2">
                   <h4 className="font-medium">Uploaded Files</h4>
                   {proposalData.attachments.map((file, index) => (
-                    <div key={index} className="flex items-center justify-between p-2 border rounded">
+                      <div key={index} className="flex items-center justify-between p-2 border border-border rounded">
                       <span className="text-sm">{file.name}</span>
                       <Button variant="destructive" size="sm">
                         Remove
@@ -348,26 +342,25 @@ export default function NewProposalPage() {
                 </div>
               )}
             </div>
+            </FormRow>
           </div>
         )
 
       case 2: // Instructions
         return (
           <div className="space-y-6">
-            <div className="space-y-2">
-              <Label>Select Instruction Set</Label>
+            <FormRow label="Select Instruction Set" required description="Choose the instruction set for AI generation">
               <div className="space-y-3">
                 {instructionSets.map((set) => (
-                  <Card 
+                  <div 
                     key={set.id}
-                    className={`cursor-pointer transition-colors ${
+                    className={`p-4 border border-border rounded-lg cursor-pointer transition-colors ${
                       proposalData.instructionSetId === set.id 
                         ? 'border-primary bg-primary/5' 
                         : 'hover:bg-muted/50'
                     }`}
                     onClick={() => updateProposalData({ instructionSetId: set.id })}
                   >
-                    <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div>
                           <h3 className="font-medium">{set.name}</h3>
@@ -377,11 +370,10 @@ export default function NewProposalPage() {
                           <Check className="h-5 w-5 text-primary" />
                         )}
                       </div>
-                    </CardContent>
-                  </Card>
+                  </div>
                 ))}
               </div>
-            </div>
+            </FormRow>
           </div>
         )
 
@@ -389,30 +381,19 @@ export default function NewProposalPage() {
         return (
           <div className="space-y-6">
             {proposalData.sections.length === 0 ? (
-              <div className="text-center py-8">
-                <Brain className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="text-lg font-semibold mb-2">Generate AI Draft</h3>
-                <p className="text-muted-foreground mb-4">
-                  Click the button below to generate proposal sections using AI
-                </p>
-                <Button onClick={generateDraft} disabled={isGeneratingDraft}>
-                  {isGeneratingDraft ? (
-                    <>
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <Brain className="h-4 w-4 mr-2" />
-                      Generate Draft
-                    </>
-                  )}
-                </Button>
-              </div>
+              <EmptyState
+                icon={<Brain className="h-12 w-12 text-muted-foreground" />}
+                title="Generate AI Draft"
+                description="Click the button below to generate proposal sections using AI"
+                primaryAction={{
+                  label: isGeneratingDraft ? 'Generating...' : 'Generate Draft',
+                  onClick: generateDraft
+                }}
+              />
             ) : (
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold">Generated Sections</h3>
+                  <h3 className="h3">Generated Sections</h3>
                   <Button variant="outline" onClick={generateDraft} disabled={isGeneratingDraft}>
                     <RefreshCw className={`h-4 w-4 mr-2 ${isGeneratingDraft ? 'animate-spin' : ''}`} />
                     Regenerate All
@@ -420,17 +401,16 @@ export default function NewProposalPage() {
                 </div>
                 
                 {proposalData.sections.map((section) => (
-                  <Card key={section.id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg">{section.title}</CardTitle>
+                  <SectionCard
+                    key={section.id}
+                    title={section.title}
+                    headerActions={
                         <RegenerateSectionButton
                           onRegenerate={() => regenerateSection(section.id)}
                           isLoading={section.isGenerating}
                         />
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
+                    }
+                  >
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div>
                           <h4 className="font-medium mb-2">Generated Content</h4>
@@ -455,8 +435,7 @@ export default function NewProposalPage() {
                           </div>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
+                  </SectionCard>
                 ))}
                 
                 {/* Guardrails Report */}
@@ -471,20 +450,18 @@ export default function NewProposalPage() {
       case 4: // Template
         return (
           <div className="space-y-6">
-            <div className="space-y-4">
-              <Label>Select Template</Label>
+            <FormRow label="Select Template" required description="Choose a template for document generation">
               <div className="space-y-3">
                 {templates.map((template) => (
-                  <Card 
+                  <div 
                     key={template.id}
-                    className={`cursor-pointer transition-colors ${
+                    className={`p-4 border border-border rounded-lg cursor-pointer transition-colors ${
                       proposalData.templateId === template.id 
                         ? 'border-primary bg-primary/5' 
                         : 'hover:bg-muted/50'
                     }`}
                     onClick={() => updateProposalData({ templateId: template.id })}
                   >
-                    <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div>
                           <h3 className="font-medium">{template.name}</h3>
@@ -496,22 +473,22 @@ export default function NewProposalPage() {
                           <Check className="h-5 w-5 text-primary" />
                         )}
                       </div>
-                    </CardContent>
-                  </Card>
+                  </div>
                 ))}
               </div>
-            </div>
+            </FormRow>
             
             {selectedTemplate && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold">Placeholder Mapping</h3>
+              <SectionCard
+                title="Placeholder Mapping"
+                subtitle={`${filledPlaceholders}/${totalPlaceholders} placeholders filled`}
+                headerActions={
                   <CoverageBadge 
                     filled={filledPlaceholders} 
                     total={totalPlaceholders}
                   />
-                </div>
-                
+                }
+              >
                 <div className="space-y-3">
                   {selectedTemplate.placeholders.map((placeholder) => (
                     <div key={placeholder} className="flex items-center gap-4">
@@ -535,7 +512,7 @@ export default function NewProposalPage() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </SectionCard>
             )}
           </div>
         )
@@ -543,28 +520,21 @@ export default function NewProposalPage() {
       case 5: // Generate
         return (
           <div className="space-y-6">
-            <div className="text-center py-8">
-              <FileDown className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-lg font-semibold mb-2">Generate Documents</h3>
-              <p className="text-muted-foreground mb-4">
-                Generate DOCX and PDF versions of your proposal
-              </p>
-              
               {!proposalData.generatedDocx ? (
-                <Button onClick={generateDocuments} disabled={isGeneratingDocuments}>
-                  {isGeneratingDocuments ? (
-                    <>
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                      Generating Documents...
-                    </>
-                  ) : (
-                    <>
-                      <Download className="h-4 w-4 mr-2" />
-                      Generate Documents
-                    </>
-                  )}
-                </Button>
-              ) : (
+              <EmptyState
+                icon={<FileDown className="h-12 w-12 text-muted-foreground" />}
+                title="Generate Documents"
+                description="Generate DOCX and PDF versions of your proposal"
+                primaryAction={{
+                  label: isGeneratingDocuments ? 'Generating Documents...' : 'Generate Documents',
+                  onClick: generateDocuments
+                }}
+              />
+            ) : (
+              <SectionCard
+                title="Documents Generated Successfully"
+                subtitle="Your proposal documents are ready for download"
+              >
                 <div className="space-y-4">
                   <div className="flex items-center justify-center gap-4">
                     <Button variant="outline">
@@ -581,12 +551,14 @@ export default function NewProposalPage() {
                     </Button>
                   </div>
                   
-                  <div className="text-sm text-muted-foreground">
-                    Documents generated successfully!
+                  <div className="text-center">
+                    <Button variant="outline">
+                      View in Folder
+                    </Button>
                   </div>
                 </div>
+              </SectionCard>
               )}
-            </div>
           </div>
         )
 
@@ -596,69 +568,22 @@ export default function NewProposalPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold">Create New Proposal</h1>
-        <p className="text-muted-foreground mt-2">
-          Multi-step wizard to create AI-powered government proposals
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Create New Proposal"
+        subtitle="Multi-step wizard to create AI-powered government proposals"
+      />
 
-      {/* Progress Bar */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">
-            Step {currentStep + 1} of {STEPS.length}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {Math.round(((currentStep + 1) / STEPS.length) * 100)}% Complete
-          </span>
-        </div>
-        <Progress value={((currentStep + 1) / STEPS.length) * 100} />
-      </div>
-
-      {/* Step Navigation */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {STEPS.map((step, index) => {
-            const Icon = step.icon
-            return (
-              <div
-                key={step.id}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
-                  index === currentStep
-                    ? 'bg-primary text-primary-foreground'
-                    : index < currentStep
-                    ? 'bg-primary/20 text-primary'
-                    : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span className="text-sm font-medium">{step.title}</span>
-                {index < currentStep && <Check className="h-4 w-4" />}
-              </div>
-            )
-          })}
-        </div>
-      </div>
+      {/* Stepper */}
+      <Stepper steps={STEPS} currentStep={currentStep + 1} />
 
       {/* Step Content */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{STEPS[currentStep].title}</CardTitle>
-          <CardDescription>
-            {currentStep === 0 && 'Enter basic proposal information'}
-            {currentStep === 1 && 'Add project brief and attachments'}
-            {currentStep === 2 && 'Select instruction set for AI generation'}
-            {currentStep === 3 && 'Review and edit AI-generated content'}
-            {currentStep === 4 && 'Choose template and map placeholders'}
-            {currentStep === 5 && 'Generate final documents'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <SectionCard
+        title={STEPS[currentStep].title}
+        subtitle={STEPS[currentStep].description}
+      >
           {renderStepContent()}
-        </CardContent>
-      </Card>
+      </SectionCard>
 
       {/* Navigation Buttons */}
       <div className="flex items-center justify-between">

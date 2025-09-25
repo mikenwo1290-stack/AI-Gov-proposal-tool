@@ -12,7 +12,7 @@ export function CoverageBadge({ filled, total, className }: CoverageBadgeProps) 
   const variant = percentage === 100 ? 'success' : percentage >= 75 ? 'default' : percentage >= 50 ? 'secondary' : 'destructive'
 
   return (
-    <Badge variant={variant} className={className}>
+    <Badge variant={variant} className={className} data-testid="coverage-meter">
       {filled}/{total} ({percentage}%)
     </Badge>
   )

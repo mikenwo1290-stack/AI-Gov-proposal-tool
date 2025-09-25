@@ -92,6 +92,7 @@ export function FileDropzone({
               ${isDragActive ? 'border-primary bg-primary/5' : 'border-muted-foreground/25'}
               hover:border-primary hover:bg-primary/5
             `}
+            data-testid="file-dropzone"
           >
             <input {...getInputProps()} />
             <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
